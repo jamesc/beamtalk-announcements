@@ -59,7 +59,7 @@ typed Announcer subclass: RecordingAnnouncer
   /// ```beamtalk
   /// recorder announceAndWait: (PriceChanged newPrice: 42) timeout: 100
   /// ```
-  announceAndWait: anEvent :: Announcement timeout: _ms :: Integer -> Nil =>
+  announceAndWait: anEvent :: Announcement timeout: _ms :: Integer | Duration -> Nil =>
     (Erlang announcements_recording_announcer) record: self event: anEvent
 
   // === Inspecting the log ===
