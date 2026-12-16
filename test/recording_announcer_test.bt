@@ -29,13 +29,17 @@ TestCase subclass: RecordingAnnouncerTest
     recorder announce: (PriceChanged newPrice: 1)
     recorder announce: (ItemSold sku: "A1")
     recorder announce: (PriceChanged newPrice: 2)
-    self assert: recorder announcements equals: #((PriceChanged newPrice: 1), (ItemSold sku: "A1"), (PriceChanged newPrice: 2))
+    self
+      assert: recorder announcements
+      equals: #((PriceChanged newPrice: 1), (ItemSold sku: "A1"), (PriceChanged newPrice: 2))
 
   testAnnounceAndWaitRecords =>
     recorder := RecordingAnnouncer new
     self assert: (recorder announceAndWait: (PriceChanged newPrice: 3)) equals: nil
     self assert: (recorder announceAndWait: (PriceChanged newPrice: 4) timeout: 1) equals: nil
-    self assert: recorder announcements equals: #((PriceChanged newPrice: 3), (PriceChanged newPrice: 4))
+    self
+      assert: recorder announcements
+      equals: #((PriceChanged newPrice: 3), (PriceChanged newPrice: 4))
 
   testAnnounceAnswersNil =>
     recorder := RecordingAnnouncer new

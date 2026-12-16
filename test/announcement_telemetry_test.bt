@@ -13,8 +13,7 @@ TestCase subclass: AnnouncementTelemetryTest
 
   class serial -> Boolean => true
 
-  setUp =>
-    self withTable: (Ets new: #announcementTelemetryTestEvents type: #set)
+  setUp => self withTable: (Ets new: #announcementTelemetryTestEvents type: #set)
 
   tearDown =>
     Telemetry detach: #announcementTelemetryTest
@@ -51,10 +50,7 @@ TestCase subclass: AnnouncementTelemetryTest
   testForwardUsesCustomPrefix =>
     self record: #(#shop, #events) suffixes: #(#ItemSold)
     announcer := Announcer new
-    sub := AnnouncementTelemetry
-      forward: ItemSold
-      from: announcer
-      prefix: #(#shop, #events)
+    sub := AnnouncementTelemetry forward: ItemSold from: announcer prefix: #(#shop, #events)
     announcer announceAndWait: (ItemSold sku: "A1")
     #[name, _m, _meta] := self.table at: #ItemSold
     self assert: name equals: #(#shop, #events, #ItemSold)
@@ -64,10 +60,7 @@ TestCase subclass: AnnouncementTelemetryTest
     // Subscribed to the superclass, emitted under each subclass's name.
     self record: #(#shop) suffixes: #(#PriceChanged, #ItemSold, #ShopEvent)
     announcer := Announcer new
-    sub := AnnouncementTelemetry
-      forward: ShopEvent
-      from: announcer
-      prefix: #(#shop)
+    sub := AnnouncementTelemetry forward: ShopEvent from: announcer prefix: #(#shop)
     announcer announceAndWait: (PriceChanged newPrice: 1)
     announcer announceAndWait: (ItemSold sku: "A1")
     self assert: (self.table includesKey: #PriceChanged)
@@ -78,10 +71,7 @@ TestCase subclass: AnnouncementTelemetryTest
   testForwardIgnoresOtherClasses =>
     self record: #(#shop) suffixes: #(#ItemSold)
     announcer := Announcer new
-    sub := AnnouncementTelemetry
-      forward: PriceChanged
-      from: announcer
-      prefix: #(#shop)
+    sub := AnnouncementTelemetry forward: PriceChanged from: announcer prefix: #(#shop)
     announcer announceAndWait: (ItemSold sku: "A1")
     self deny: (self.table includesKey: #ItemSold)
     sub unsubscribe
@@ -89,10 +79,7 @@ TestCase subclass: AnnouncementTelemetryTest
   testUnsubscribeStopsForwarding =>
     self record: #(#shop) suffixes: #(#PriceChanged)
     announcer := Announcer new
-    sub := AnnouncementTelemetry
-      forward: PriceChanged
-      from: announcer
-      prefix: #(#shop)
+    sub := AnnouncementTelemetry forward: PriceChanged from: announcer prefix: #(#shop)
     sub unsubscribe
     announcer announceAndWait: (PriceChanged newPrice: 1)
     self deny: (self.table includesKey: #PriceChanged)
