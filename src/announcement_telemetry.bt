@@ -55,8 +55,8 @@ typed Object subclass: AnnouncementTelemetry
   /// AnnouncementTelemetry forward: PriceChanged from: announcer prefix: #(#shop, #events)
   /// ```
   class forward: aClass :: Class
-    from: anAnnouncer :: Announcer
-    prefix: prefix :: List(Symbol) -> Subscription =>
+      from: anAnnouncer :: Announcer
+      prefix: prefix :: List(Symbol) -> Subscription =>
     // The block's `event` is Dynamic: its class is whatever `aClass` names.
     @expect type
     anAnnouncer when: aClass do: [:event | self emit: event prefix: prefix]
