@@ -31,7 +31,8 @@ typed Announcer subclass: RecordingAnnouncer
   /// ```beamtalk
   /// RecordingAnnouncer new class   // => RecordingAnnouncer
   /// ```
-  class new -> RecordingAnnouncer => (Erlang announcements_recording_announcer) new
+  class new -> RecordingAnnouncer =>
+    (Erlang announcements_recording_announcer) new
 
   // === Announcing (records, never dispatches) ===
 

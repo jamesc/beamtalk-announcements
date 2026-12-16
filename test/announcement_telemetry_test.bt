@@ -13,7 +13,8 @@ TestCase subclass: AnnouncementTelemetryTest
 
   class serial -> Boolean => true
 
-  setUp => self withTable: (Ets new: #announcementTelemetryTestEvents type: #set)
+  setUp =>
+    self withTable: (Ets new: #announcementTelemetryTestEvents type: #set)
 
   tearDown =>
     Telemetry detach: #announcementTelemetryTest
@@ -26,9 +27,8 @@ TestCase subclass: AnnouncementTelemetryTest
     (Telemetry
       attach: #announcementTelemetryTest
       toAll: (suffixes collect: [:s | prefix ++ #(s)])
-      do: [:event :measurements :metadata |
-        t at: event last put: #(event, measurements, metadata)
-      ]) unwrap
+      do: [:event :measurements :metadata | t at: event last put: #(event, measurements, metadata)]
+    ) unwrap
 
   testDefaultPrefix =>
     self assert: AnnouncementTelemetry defaultPrefix equals: #(#beamtalk, #announcement)
