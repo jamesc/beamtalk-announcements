@@ -14,12 +14,17 @@ monotonic integer, holding each recorded event in arrival order.
 
 The table belongs to the process that created the recorder and is deleted
 when that process exits, so a recorder made in a test dies with the test.
-Any process may record into it.
+Any process on the same node may record into it.
+
+`RecordingAnnouncer` is `native:` to this module, so each exported function is
+named after the first keyword of the method that delegates to it.
 """.
 
 -export([
     new/0,
-    record/2,
+    announce/2,
+    announceAndWait/2,
+    announceAndWait/3,
     announcements/1,
     reset/1
 ]).
@@ -38,10 +43,20 @@ new() ->
     #{'$beamtalk_class' => 'RecordingAnnouncer', ref => make_ref(), log => Log}.
 
 -doc "Append `Event` to the recorder's log. Never dispatches it.".
--spec record(recorder(), term()) -> nil.
-record(#{log := Log}, Event) ->
+-spec announce(recorder(), term()) -> nil.
+announce(#{log := Log}, Event) ->
     true = ets:insert(Log, {erlang:unique_integer([monotonic]), Event}),
     nil.
+
+-doc "Append `Event` to the recorder's log. No subscriber runs, so there is no wait.".
+-spec announceAndWait(recorder(), term()) -> nil.
+announceAndWait(Recorder, Event) ->
+    announce(Recorder, Event).
+
+-doc "Append `Event` to the recorder's log. The timeout is ignored.".
+-spec announceAndWait(recorder(), term(), term()) -> nil.
+announceAndWait(Recorder, Event, _Timeout) ->
+    announce(Recorder, Event).
 
 -doc "Every recorded event, oldest first.".
 -spec announcements(recorder()) -> [term()].

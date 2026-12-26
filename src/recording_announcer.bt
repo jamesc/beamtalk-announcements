@@ -12,7 +12,7 @@
 /// code under test subscribed to.
 ///
 /// The log belongs to the process that created the recorder and goes away
-/// when that process exits. Any process may announce into it.
+/// when that process exits. Any process on the same node may announce into it.
 ///
 /// ## Examples
 /// ```beamtalk
@@ -23,7 +23,8 @@
 /// recorder reset
 /// recorder announcementCount               // => 0
 /// ```
-typed Announcer subclass: RecordingAnnouncer
+typed Announcer subclass: RecordingAnnouncer native: announcements_recording_announcer
+  handleScope: #node
 
   /// Create a recorder with an empty log.
   ///
@@ -32,6 +33,8 @@ typed Announcer subclass: RecordingAnnouncer
   /// RecordingAnnouncer new class   // => RecordingAnnouncer
   /// ```
   class new -> RecordingAnnouncer =>
+    // Inline FFI, not `self delegate`: an `@expect` above `self delegate` stops
+    // it delegating (BT-7218).
     @expect class_method_process_resource "a test double: its log is meant to end with the caller"
     (Erlang announcements_recording_announcer) new
 
@@ -43,8 +46,7 @@ typed Announcer subclass: RecordingAnnouncer
   /// ```beamtalk
   /// recorder announce: (PriceChanged newPrice: 42)
   /// ```
-  announce: anEvent :: Announcement -> Nil =>
-    (Erlang announcements_recording_announcer) record: self event: anEvent
+  announce: anEvent :: Announcement -> Nil => self delegate
 
   /// Record `anEvent`. Subscribers are not run, so there is nothing to wait for.
   ///
@@ -52,8 +54,7 @@ typed Announcer subclass: RecordingAnnouncer
   /// ```beamtalk
   /// recorder announceAndWait: (PriceChanged newPrice: 42)
   /// ```
-  announceAndWait: anEvent :: Announcement -> Nil =>
-    (Erlang announcements_recording_announcer) record: self event: anEvent
+  announceAndWait: anEvent :: Announcement -> Nil => self delegate
 
   /// Record `anEvent`; the timeout is ignored.
   ///
@@ -62,7 +63,7 @@ typed Announcer subclass: RecordingAnnouncer
   /// recorder announceAndWait: (PriceChanged newPrice: 42) timeout: 100
   /// ```
   announceAndWait: anEvent :: Announcement timeout: _ms :: Integer | Duration -> Nil =>
-    (Erlang announcements_recording_announcer) record: self event: anEvent
+    self delegate
 
   // === Inspecting the log ===
 
@@ -73,8 +74,7 @@ typed Announcer subclass: RecordingAnnouncer
   /// recorder announce: (PriceChanged newPrice: 42)
   /// recorder announcements first newPrice   // => 42
   /// ```
-  announcements -> List(Announcement) =>
-    (Erlang announcements_recording_announcer) announcements: self
+  announcements -> List(Announcement) => self delegate
 
   /// The recorded events that are instances of `aClass` or a subclass of it,
   /// oldest first. Matches the way subscriptions match.
@@ -110,4 +110,4 @@ typed Announcer subclass: RecordingAnnouncer
   /// recorder reset
   /// recorder announcementCount   // => 0
   /// ```
-  reset -> Nil => (Erlang announcements_recording_announcer) reset: self
+  reset -> Nil => self delegate
