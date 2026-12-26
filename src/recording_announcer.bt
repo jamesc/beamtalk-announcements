@@ -32,6 +32,7 @@ typed Announcer subclass: RecordingAnnouncer
   /// RecordingAnnouncer new class   // => RecordingAnnouncer
   /// ```
   class new -> RecordingAnnouncer =>
+    @expect class_method_process_resource "a test double: its log is meant to end with the caller"
     (Erlang announcements_recording_announcer) new
 
   // === Announcing (records, never dispatches) ===
