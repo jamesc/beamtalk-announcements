@@ -33,10 +33,8 @@ typed Announcer subclass: RecordingAnnouncer native: announcements_recording_ann
   /// RecordingAnnouncer new class   // => RecordingAnnouncer
   /// ```
   class new -> RecordingAnnouncer =>
-    // Inline FFI, not `self delegate`: an `@expect` above `self delegate` stops
-    // it delegating (BT-7218).
     @expect class_method_process_resource "a test double: its log is meant to end with the caller"
-    (Erlang announcements_recording_announcer) new
+    self delegate
 
   // === Announcing (records, never dispatches) ===
 
